@@ -1,0 +1,1 @@
+export default function MarketIntelligence() { return null; }
