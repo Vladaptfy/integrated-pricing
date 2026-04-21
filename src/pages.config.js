@@ -58,6 +58,7 @@ import ExceptionManagement from './pages/ExceptionManagement';
 import MarketIntelligence from './pages/MarketIntelligence';
 import PriceGuidance from './pages/PriceGuidance';
 import PriceList from './pages/PriceList';
+import PriceUpdates from './pages/PriceUpdates';
 import PriceWaterfall from './pages/PriceWaterfall';
 import PricingCoherence from './pages/PricingCoherence';
 import PricingSimulation from './pages/PricingSimulation';
@@ -81,6 +82,7 @@ export const PAGES = {
     "MarketIntelligence": MarketIntelligence,
     "PriceGuidance": PriceGuidance,
     "PriceList": PriceList,
+    "PriceUpdates": PriceUpdates,
     "PriceWaterfall": PriceWaterfall,
     "PricingCoherence": PricingCoherence,
     "PricingSimulation": PricingSimulation,

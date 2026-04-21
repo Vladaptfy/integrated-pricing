@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import {
   LayoutDashboard, List, FileText, Shield, Clock,
-  ChevronRight, LogOut, Menu, CheckSquare, Award
+  ChevronRight, LogOut, Menu, CheckSquare, Award, Search, Inbox
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 
@@ -18,6 +18,7 @@ const NAV_SECTIONS = [
     label: "Pricing Execution",
     items: [
       { label: "Price List",      icon: List,        page: "PriceList" },
+      { label: "Price Updates",   icon: Inbox,       page: "PriceUpdates" },
       { label: "Proposals",       icon: FileText,    page: "Proposals", badge: "approvals" },
       { label: "Approvals Queue", icon: CheckSquare, page: "ApprovalsQueue" },
     ],
@@ -31,8 +32,9 @@ const NAV_SECTIONS = [
   {
     label: "Governance",
     items: [
-      { label: "Business Rules", icon: Shield, page: "BusinessRules" },
-      { label: "Audit Trail",    icon: Clock,  page: "AuditTrail" },
+      { label: "Business Rules",    icon: Shield, page: "BusinessRules" },
+      { label: "Coherence Checker", icon: Search, page: "PricingCoherence" },
+      { label: "Audit Trail",       icon: Clock,  page: "AuditTrail" },
     ],
   },
 ];

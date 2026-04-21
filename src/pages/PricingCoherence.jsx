@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, Fragment } from "react";
 import { base44 } from "@/api/base44Client";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -182,7 +182,9 @@ export default function PricingCoherence() {
   const [flagTab, setFlagTab] = useState("cross_customer"); // "cross_customer" | "outliers"
 
   useEffect(() => {
-    base44.entities.RealizedSale.list("-sale_date", 2000).then(setSales).finally(() => setLoading(false));
+    base44.entities.RealizedSale.list("-sale_date", 2000)
+      .then(data => setSales(data.map(r => ({ ...r, invoiced_price: Number(r.invoiced_price) || 0 }))))
+      .finally(() => setLoading(false));
   }, []);
 
   const scoped = useMemo(() => sales.filter(s => {
@@ -349,8 +351,8 @@ export default function PricingCoherence() {
                 const ss = severityStyle(d.sev);
                 const Icon = ss.icon;
                 return (
-                  <>
-                    <tr key={d.key} onClick={() => setExpandedDisp(expandedDisp === d.key ? null : d.key)}
+                  <Fragment key={d.key}>
+                    <tr onClick={() => setExpandedDisp(expandedDisp === d.key ? null : d.key)}
                       className="border-t border-gray-50 hover:bg-gray-50 cursor-pointer">
                       <td className="px-4 py-3 font-medium text-gray-800">{d.label}</td>
                       <td className="px-4 py-3 text-gray-500">{d.n}</td>
@@ -382,7 +384,7 @@ export default function PricingCoherence() {
                       </td>
                     </tr>
                     {expandedDisp === d.key && (
-                      <tr key={d.key + "_exp"} className="bg-gray-50">
+                      <tr className="bg-gray-50">
                         <td colSpan={10} className="px-6 py-4">
                           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs mb-3">
                             {[
@@ -422,7 +424,7 @@ export default function PricingCoherence() {
                         </td>
                       </tr>
                     )}
-                  </>
+                  </Fragment>
                 );
               })}
             </tbody>
