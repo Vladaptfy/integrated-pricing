@@ -8,7 +8,7 @@ import {
 } from "recharts";
 import {
   TrendingUp, TrendingDown, CheckCircle, AlertTriangle,
-  Clock, ChevronRight, Target, Zap, Info, Award
+  Clock, ChevronRight, Target, Zap, Info
 } from "lucide-react";
 
 const NAVY = "#104a85";
@@ -38,19 +38,6 @@ const REVENUE_BY_FAMILY = [
   { family: "Poultry",           revenue: 980,  margin: 27.8 },
   { family: "Aquaculture",       revenue: 670,  margin: 38.5 },
   { family: "Minerals & Suppl.", revenue: 430,  margin: 41.2 },
-];
-
-const COMPLIANCE_BY_SEGMENT = [
-  { segment: "Strategic",   compliant: 94, breach: 6 },
-  { segment: "Key Account", compliant: 87, breach: 13 },
-  { segment: "Standard",    compliant: 91, breach: 9 },
-  { segment: "Small/Med",   compliant: 78, breach: 22 },
-];
-
-const TOP_OPPORTUNITIES = [
-  { label: "Poultry Small/Med — Floor Recovery", value: "+CAD 78K", type: "Margin Recovery", urgent: true, page: "DiscountOpportunities" },
-  { label: "Dairy Strategic — Mix Upgrade",       value: "+CAD 62K", type: "Mix Shift",        urgent: false, page: "DiscountOpportunities" },
-  { label: "Swine Key Account — Discount Tighten",value: "+CAD 45K", type: "Discount Reduction",urgent: true, page: "DiscountEffectiveness" },
 ];
 
 const RECENT_OVERRIDES = [
@@ -122,14 +109,6 @@ export default function Dashboard() {
           <p className="text-xs text-gray-400 mt-0.5">Canada · {period} · M3 Integrated · Last refreshed: Today 08:42</p>
         </div>
         <div className="flex items-center gap-2">
-          <Link to={createPageUrl("ActionCenter")}
-            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 bg-white">
-            <Zap className="w-3.5 h-3.5" style={{ color: MAGENTA }} />
-            Action Center
-            {pendingApprovals.length > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full text-white text-xs" style={{ background: MAGENTA }}>{pendingApprovals.length}</span>
-            )}
-          </Link>
           <Link to={createPageUrl("Proposals")}
             className="flex items-center gap-2 text-sm font-semibold text-white px-4 py-2 rounded-lg"
             style={{ background: MAGENTA }}>
@@ -163,23 +142,90 @@ export default function Dashboard() {
 
 
       {/* KPI Row 1 */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         <Kpi label="Revenue YTD"       value="CAD 7.84M"         delta="+8.2% vs prior yr"  deltaUp />
         <Kpi label="Gross Margin %"    value={`${avgMargin}%`}   delta="+1.4pp MoM"         deltaUp accent="#059669" />
         <Kpi label="Price Realization" value={`${avgRealization}%`} delta="+0.6pp MoM"      deltaUp />
         <Kpi label="Avg Discount %"    value={`${avgDiscount}%`} delta="-0.7pp MoM"         deltaUp />
         <Kpi label="Pocket Price /t"   value="CAD 638"           delta="+CAD 7 MoM"         deltaUp />
-        <Kpi label="Pocket Margin"     value="29.1%"             delta="+0.9pp MoM"         deltaUp accent="#059669" />
       </div>
 
       {/* KPI Row 2 */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         <Kpi label="Compliant Prices"    value="87%"                        sub="13% outside approved bands" />
         <Kpi label="Active Price Records" value={activePrices.length || "—"} sub="Customer-product pairs" />
         <Kpi label="Proposals Pending"   value={pendingApprovals.length}    sub="Awaiting review" accent={pendingApprovals.length > 3 ? MAGENTA : NAVY} warn={pendingApprovals.length > 3} />
         <Kpi label="Expiring ≤30d"        value={expiringSoon.length}        sub="Need renewal action" accent={expiringSoon.length > 3 ? TEAL : NAVY} warn={expiringSoon.length > 3} />
         <Kpi label="Implemented Actions" value="23"                         sub="This quarter" />
-        <Kpi label="Ann. Value Created"  value="CAD 1.24M"                  delta="+CAD 180K QoQ" deltaUp accent="#059669" />
+      </div>
+
+      {/* Action Panels */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Pending Approvals */}
+        <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-semibold text-sm" style={{ color: NAVY }}>Pending Approvals</h3>
+            <Link to={createPageUrl("ApprovalsQueue")} className="text-xs flex items-center gap-0.5 font-medium" style={{ color: MAGENTA }}>
+              Queue <ChevronRight className="w-3 h-3" />
+            </Link>
+          </div>
+          {loading ? <div className="space-y-2">{[1,2,3].map(i=><div key={i} className="h-10 bg-gray-100 rounded animate-pulse"/>)}</div>
+          : pendingApprovals.length === 0 ? (
+            <div className="text-center py-6 text-gray-400 text-xs">
+              <CheckCircle className="w-7 h-7 mx-auto mb-2 text-emerald-400" /> All clear
+            </div>
+          ) : pendingApprovals.slice(0,4).map(p => (
+            <Link key={p.id} to={createPageUrl("Proposals")}
+              className="flex items-center justify-between py-2.5 border-b border-gray-50 last:border-0 hover:bg-gray-50 px-1 rounded">
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-semibold text-gray-800 truncate">{p.customer_name}</p>
+                <p className="text-xs text-gray-400 truncate">{p.product_name}</p>
+              </div>
+              <div className="text-right ml-2">
+                <p className="text-xs font-bold" style={{ color: NAVY }}>CAD {p.proposed_price?.toLocaleString("en-CA")}</p>
+                {p.is_exception && <span className="text-xs px-1.5 py-0.5 rounded-full bg-teal-50 text-teal-700">Exception</span>}
+              </div>
+            </Link>
+          ))}
+          {pendingApprovals.length > 4 && (
+            <Link to={createPageUrl("ApprovalsQueue")} className="block text-center text-xs mt-2 py-1.5 rounded-lg bg-gray-50 text-gray-500 hover:bg-gray-100">
+              +{pendingApprovals.length-4} more pending
+            </Link>
+          )}
+        </div>
+
+        {/* Expiring + Overrides */}
+        <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-semibold text-sm" style={{ color: NAVY }}>Expiring Prices ≤30d</h3>
+            <Link to={createPageUrl("PriceList")} className="text-xs flex items-center gap-0.5 font-medium" style={{ color: MAGENTA }}>
+              Price List <ChevronRight className="w-3 h-3" />
+            </Link>
+          </div>
+          {expiringSoon.length === 0 ? (
+            <div className="text-center py-3 text-gray-400 text-xs mb-3">
+              <CheckCircle className="w-5 h-5 mx-auto mb-1 text-emerald-400" /> No prices expiring soon
+            </div>
+          ) : expiringSoon.slice(0,3).map(p => (
+            <div key={p.id} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-gray-700 truncate">{p.customer_name}</p>
+                <p className="text-xs text-gray-400">{p.valid_to}</p>
+              </div>
+              <span className="text-xs font-medium text-teal-600 flex-shrink-0 ml-2">{p.product_name?.slice(0,14)}…</span>
+            </div>
+          ))}
+          <div className="mt-3 pt-3 border-t border-gray-50">
+            <p className="text-xs font-semibold text-gray-500 mb-2">Recent Rule Overrides</p>
+            {RECENT_OVERRIDES.map((r, i) => (
+              <div key={i} className="flex items-center gap-2 py-1.5">
+                <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${r.severity === "High" ? "bg-red-500" : r.severity === "Medium" ? "bg-teal-400" : "bg-gray-300"}`} />
+                <span className="text-xs text-gray-500 truncate flex-1">{r.action}</span>
+                <span className="text-xs text-gray-400 flex-shrink-0">{r.user}</span>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* Charts Row 1 */}
@@ -236,155 +282,20 @@ export default function Dashboard() {
       </div>
 
       {/* Charts Row 2 */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
-          <h3 className="font-semibold text-sm mb-1" style={{ color: NAVY }}>Gross Margin Trend</h3>
-          <p className="text-xs text-gray-400 mb-3">% vs target 33%</p>
-          <ResponsiveContainer width="100%" height={155}>
-            <ComposedChart data={TREND_DATA} margin={{ top: 0, right: 5, bottom: 0, left: -20 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="month" tick={{ fontSize: 9 }} />
-              <YAxis domain={[28, 38]} tick={{ fontSize: 9 }} unit="%" />
-              <Tooltip formatter={v => `${v}%`} />
-              <Bar dataKey="margin" name="Margin %" fill={NAVY + "bb"} radius={[2,2,0,0]} />
-              <Line type="monotone" dataKey="target" name="Target" stroke={MAGENTA} strokeDasharray="4 4" dot={false} strokeWidth={1.5} />
-            </ComposedChart>
-          </ResponsiveContainer>
-        </div>
-
-        <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
-          <h3 className="font-semibold text-sm mb-1" style={{ color: NAVY }}>Discount Leakage Trend</h3>
-          <p className="text-xs text-gray-400 mb-3">Avg discount % applied (↓ = better)</p>
-          <ResponsiveContainer width="100%" height={155}>
-            <AreaChart data={TREND_DATA} margin={{ top: 0, right: 5, bottom: 0, left: -20 }}>
-              <defs>
-                <linearGradient id="discGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor={MAGENTA} stopOpacity={0.2} /><stop offset="95%" stopColor={MAGENTA} stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="month" tick={{ fontSize: 9 }} />
-              <YAxis domain={[4, 10]} tick={{ fontSize: 9 }} unit="%" />
-              <Tooltip formatter={v => `${v}%`} />
-              <Area type="monotone" dataKey="discount" name="Avg Discount" stroke={MAGENTA} fill="url(#discGrad)" strokeWidth={2} />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-
-        <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
-          <h3 className="font-semibold text-sm mb-1" style={{ color: NAVY }}>Compliance by Segment</h3>
-          <p className="text-xs text-gray-400 mb-4">% within approved discount bands</p>
-          <div className="space-y-3">
-            {COMPLIANCE_BY_SEGMENT.map(s => (
-              <div key={s.segment}>
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="text-gray-600">{s.segment}</span>
-                  <span className="font-semibold" style={{ color: s.compliant >= 90 ? "#059669" : s.compliant >= 85 ? TEAL : MAGENTA }}>{s.compliant}%</span>
-                </div>
-                <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-                  <div className="h-full rounded-full transition-all" style={{ width: `${s.compliant}%`, background: s.compliant >= 90 ? LIME : s.compliant >= 85 ? TEAL : MAGENTA }} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Action Panels */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Pending Approvals */}
-        <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-sm" style={{ color: NAVY }}>Pending Approvals</h3>
-            <Link to={createPageUrl("ApprovalsQueue")} className="text-xs flex items-center gap-0.5 font-medium" style={{ color: MAGENTA }}>
-              Queue <ChevronRight className="w-3 h-3" />
-            </Link>
-          </div>
-          {loading ? <div className="space-y-2">{[1,2,3].map(i=><div key={i} className="h-10 bg-gray-100 rounded animate-pulse"/>)}</div>
-          : pendingApprovals.length === 0 ? (
-            <div className="text-center py-6 text-gray-400 text-xs">
-              <CheckCircle className="w-7 h-7 mx-auto mb-2 text-emerald-400" /> All clear
-            </div>
-          ) : pendingApprovals.slice(0,4).map(p => (
-            <Link key={p.id} to={createPageUrl("Proposals")}
-              className="flex items-center justify-between py-2.5 border-b border-gray-50 last:border-0 hover:bg-gray-50 px-1 rounded">
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold text-gray-800 truncate">{p.customer_name}</p>
-                <p className="text-xs text-gray-400 truncate">{p.product_name}</p>
-              </div>
-              <div className="text-right ml-2">
-                <p className="text-xs font-bold" style={{ color: NAVY }}>CAD {p.proposed_price?.toLocaleString("en-CA")}</p>
-                {p.is_exception && <span className="text-xs px-1.5 py-0.5 rounded-full bg-teal-50 text-teal-700">Exception</span>}
-              </div>
-            </Link>
-          ))}
-          {pendingApprovals.length > 4 && (
-            <Link to={createPageUrl("ApprovalsQueue")} className="block text-center text-xs mt-2 py-1.5 rounded-lg bg-gray-50 text-gray-500 hover:bg-gray-100">
-              +{pendingApprovals.length-4} more pending
-            </Link>
-          )}
-        </div>
-
-        {/* Top Opportunities */}
-        <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-sm" style={{ color: NAVY }}>Top Opportunities</h3>
-            <Link to={createPageUrl("DiscountOpportunities")} className="text-xs flex items-center gap-0.5 font-medium" style={{ color: MAGENTA }}>
-              All <ChevronRight className="w-3 h-3" />
-            </Link>
-          </div>
-          <div className="space-y-2">
-            {TOP_OPPORTUNITIES.map((opp, i) => (
-              <Link key={i} to={createPageUrl(opp.page)} className="flex items-start gap-3 p-2.5 rounded-lg bg-gray-50 border border-gray-100 hover:bg-blue-50/30 hover:border-blue-100">
-                <div className="w-5 h-5 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0 mt-0.5" style={{ background: NAVY }}>{i+1}</div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-semibold text-gray-800 truncate">{opp.label}</p>
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    <span className="text-xs px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-700">{opp.type}</span>
-                    {opp.urgent && <span className="text-xs px-1.5 py-0.5 rounded-full bg-red-50 text-red-600">Urgent</span>}
-                  </div>
-                </div>
-                <span className="text-xs font-bold flex-shrink-0" style={{ color: "#6b7a00" }}>{opp.value}</span>
-              </Link>
-            ))}
-          </div>
-          <div className="mt-3 pt-3 border-t border-gray-50 flex items-center justify-between text-xs text-gray-400">
-            <span className="flex items-center gap-1" style={{ color: "#6b7a00" }}><Award className="w-3 h-3" /> Est. annual value: <strong>CAD 1.24M</strong></span>
-          </div>
-        </div>
-
-        {/* Expiring + Overrides */}
-        <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-sm" style={{ color: NAVY }}>Expiring Prices ≤30d</h3>
-            <Link to={createPageUrl("PriceList")} className="text-xs flex items-center gap-0.5 font-medium" style={{ color: MAGENTA }}>
-              Price List <ChevronRight className="w-3 h-3" />
-            </Link>
-          </div>
-          {expiringSoon.length === 0 ? (
-            <div className="text-center py-3 text-gray-400 text-xs mb-3">
-              <CheckCircle className="w-5 h-5 mx-auto mb-1 text-emerald-400" /> No prices expiring soon
-            </div>
-          ) : expiringSoon.slice(0,3).map(p => (
-            <div key={p.id} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
-              <div className="min-w-0">
-                <p className="text-xs font-medium text-gray-700 truncate">{p.customer_name}</p>
-                <p className="text-xs text-gray-400">{p.valid_to}</p>
-              </div>
-              <span className="text-xs font-medium text-teal-600 flex-shrink-0 ml-2">{p.product_name?.slice(0,14)}…</span>
-            </div>
-          ))}
-          <div className="mt-3 pt-3 border-t border-gray-50">
-            <p className="text-xs font-semibold text-gray-500 mb-2">Recent Rule Overrides</p>
-            {RECENT_OVERRIDES.map((r, i) => (
-              <div key={i} className="flex items-center gap-2 py-1.5">
-                <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${r.severity === "High" ? "bg-red-500" : r.severity === "Medium" ? "bg-teal-400" : "bg-gray-300"}`} />
-                <span className="text-xs text-gray-500 truncate flex-1">{r.action}</span>
-                <span className="text-xs text-gray-400 flex-shrink-0">{r.user}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+      <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
+        <h3 className="font-semibold text-sm mb-1" style={{ color: NAVY }}>Gross Margin Trend</h3>
+        <p className="text-xs text-gray-400 mb-3">% vs target 33%</p>
+        <ResponsiveContainer width="100%" height={195}>
+          <ComposedChart data={TREND_DATA} margin={{ top: 0, right: 5, bottom: 0, left: -20 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+            <XAxis dataKey="month" tick={{ fontSize: 10 }} />
+            <YAxis domain={[28, 38]} tick={{ fontSize: 10 }} unit="%" />
+            <Tooltip formatter={v => `${v}%`} />
+            <Legend wrapperStyle={{ fontSize: 10 }} />
+            <Bar dataKey="margin" name="Margin %" fill={NAVY + "bb"} radius={[2,2,0,0]} />
+            <Line type="monotone" dataKey="target" name="Target" stroke={MAGENTA} strokeDasharray="4 4" dot={false} strokeWidth={1.5} />
+          </ComposedChart>
+        </ResponsiveContainer>
       </div>
 
       {/* Recent Sales */}
