@@ -48,9 +48,8 @@ const RECENT_OVERRIDES = [
 
 const AI_SUMMARY = "Margin improved +1.4pp MoM to 35.1% — strongest reading in 12 months, driven by Dairy Cattle (+2.1pp) and reduced discount leakage in the Strategic segment. Key concern: Small/Medium accounts show 22% discount non-compliance, representing ~CAD 112K annual leakage risk. Three proposals have been pending approval for >30 days and require escalation. Aquaculture remains the highest-margin family at 38.5% — consider accelerating mix shift into this category.";
 
-const OPCOS    = ["All OpCos",     "Nutreco Canada", "Nutreco US", "Skretting"];
-const SPECIES  = ["All Species",   "Cattle", "Swine", "Poultry", "Aquaculture"];
-const SEGMENTS = ["All Segments",  "Strategic", "Key Account", "Standard", "Small/Medium"];
+const SPECIES  = ["All Species",   "Beef Cattle", "Dairy Cattle", "Swine", "Poultry", "Aquaculture", "Mixed"];
+const SEGMENTS = ["All Segments",  "A", "B", "C", "D"];
 const PERIODS  = ["Last 12 Months","YTD 2026", "Q1 2026", "Q4 2025"];
 
 function Kpi({ label, value, delta, deltaUp, sub, accent, warn }) {
@@ -73,7 +72,6 @@ export default function Dashboard() {
   const [priceRecords, setPriceRecords] = useState([]);
   const [recentSales, setRecentSales]  = useState([]);
   const [loading, setLoading]          = useState(true);
-  const [opco, setOpco]       = useState("All OpCos");
   const [species, setSpecies] = useState("All Species");
   const [segment, setSegment] = useState("All Segments");
   const [period, setPeriod]   = useState("Last 12 Months");
@@ -88,7 +86,7 @@ export default function Dashboard() {
     }).finally(() => setLoading(false));
   }, []);
 
-  const pendingApprovals = proposals.filter(p => p.status === "Under Review");
+  const pendingApprovals = proposals.filter(p => p.status === "Draft");
   const activePrices     = priceRecords.filter(p => p.status === "Active");
   const expiringSoon     = priceRecords.filter(p => {
     if (!p.valid_to || p.status !== "Active") return false;
@@ -121,7 +119,6 @@ export default function Dashboard() {
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm px-4 py-3 flex items-center gap-3 flex-wrap">
         <span className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Filter:</span>
         {[
-          { label: "OpCo",    value: opco,    set: setOpco,    opts: OPCOS },
           { label: "Species", value: species, set: setSpecies, opts: SPECIES },
           { label: "Segment", value: segment, set: setSegment, opts: SEGMENTS },
           { label: "Period",  value: period,  set: setPeriod,  opts: PERIODS },

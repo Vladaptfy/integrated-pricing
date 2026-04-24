@@ -5,11 +5,11 @@ import { Plus, Shield, Edit2, ToggleLeft, ToggleRight, X, Save, AlertTriangle, I
 const NAVY = "#104a85";
 const MAGENTA = "#c70d6d";
 
-const CATEGORIES = ["Margin Floor", "Discount Limit", "Approval Threshold", "Review Frequency", "Tender Rule", "Segment Rule"];
+const CATEGORIES = ["Margin Floor", "Discount Limit", "Tender Rule"];
 const SEVERITIES = ["Block", "Warn", "Info"];
 const APPROVERS = ["None", "Pricing Manager", "Regional Manager", "Finance Director"];
 const OPERATORS = ["equals", "less_than", "greater_than", "less_than_or_equal", "greater_than_or_equal", "in"];
-const SEGMENTS = ["Strategic", "Key Account", "Standard", "Small/Medium"];
+const SEGMENTS = ["A", "B", "C", "D"];
 const FAMILIES = ["Beef Cattle", "Dairy Cattle", "Swine", "Poultry", "Aquaculture", "Minerals & Supplements"];
 
 const ACTION_TYPES = [

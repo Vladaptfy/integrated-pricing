@@ -154,7 +154,7 @@ export default function ProposalEngineDrawer({ onClose, onSubmitted, editProposa
     const data = {
       ...form,
       proposal_number: `PRP-${Date.now().toString().slice(-6)}`,
-      status: "Under Review",
+      status: "Draft",
       submitted_by: "Current User",
       submitted_by_role: "Pricing Manager",
       is_exception: form.type === "Exception Request",

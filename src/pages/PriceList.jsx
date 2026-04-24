@@ -8,7 +8,7 @@ const MAGENTA = "#c70d6d";
 
 const SEGMENTS = ["All Segments", "A", "B", "C", "D"];
 const FAMILIES = ["All Families", "Beef Cattle", "Dairy Cattle", "Swine", "Poultry", "Aquaculture", "Minerals & Supplements"];
-const STATUSES = ["All Status", "Active", "Expired", "Pending", "Superseded"];
+const STATUSES = ["All Status", "Active", "Expired"];
 const REGIONS = ["All Regions", "Ontario", "Quebec", "British Columbia", "Alberta", "Manitoba", "Saskatchewan", "Atlantic"];
 
 function SortIcon({ field, sort }) {
@@ -30,6 +30,12 @@ export default function PriceList() {
   const [editingRMMC, setEditingRMMC] = useState(false);
   const [localAdjustment, setLocalAdjustment] = useState("");
   const [editingAdj, setEditingAdj] = useState(false);
+  const [maxDiscounts, setMaxDiscounts] = useState({});
+  const [editingMaxDisc, setEditingMaxDisc] = useState(null);
+
+  const getMaxDiscount = (id) => maxDiscounts[id] ?? 5;
+
+  const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
   useEffect(() => {
     base44.entities.PriceRecord.list("-created_date", 200)
@@ -46,8 +52,8 @@ export default function PriceList() {
     const matchReg = region === "All Regions" || r.region === region;
     return matchSearch && matchSeg && matchFam && matchStat && matchReg;
   }).sort((a, b) => {
-    const va = a[sort.field] ?? "";
-    const vb = b[sort.field] ?? "";
+    const va = sort.field === "max_discount_pct" ? getMaxDiscount(a.id) : (a[sort.field] ?? "");
+    const vb = sort.field === "max_discount_pct" ? getMaxDiscount(b.id) : (b[sort.field] ?? "");
     return sort.dir === "asc" ? (va > vb ? 1 : -1) : (va < vb ? 1 : -1);
   });
 
@@ -72,7 +78,7 @@ export default function PriceList() {
     { key: "product_name", label: "Product" },
     { key: "net_price", label: "Net Price" },
     { key: "list_price", label: "List Price" },
-    { key: "discount_pct", label: "Discount" },
+    { key: "max_discount_pct", label: "Max Discount" },
     { key: "margin_pct", label: "Margin" },
     { key: "valid_to", label: "Valid To" },
     { key: "status", label: "Status" },
@@ -160,7 +166,28 @@ export default function PriceList() {
                   </td>
                   <td className="px-4 py-3 font-bold" style={{ color: NAVY }}>CAD {r.net_price?.toLocaleString("en-CA")}</td>
                   <td className="px-4 py-3 text-gray-500">CAD {r.list_price?.toLocaleString("en-CA")}</td>
-                  <td className="px-4 py-3 text-gray-600">{r.discount_pct}%</td>
+                  <td className="px-4 py-3 text-gray-600" onClick={e => e.stopPropagation()}>
+                    {editingMaxDisc === r.id ? (
+                      <div className="flex items-center gap-1">
+                        <input
+                          type="number"
+                          autoFocus
+                          value={getMaxDiscount(r.id)}
+                          onChange={e => setMaxDiscounts(m => ({ ...m, [r.id]: e.target.value === "" ? "" : parseFloat(e.target.value) }))}
+                          onBlur={() => setEditingMaxDisc(null)}
+                          onKeyDown={e => { if (e.key === "Enter" || e.key === "Escape") setEditingMaxDisc(null); }}
+                          className="w-16 text-sm border border-gray-200 rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-offset-0"
+                          style={{ "--tw-ring-color": MAGENTA }}
+                        />
+                        <span className="text-gray-500">%</span>
+                      </div>
+                    ) : (
+                      <button onClick={() => setEditingMaxDisc(r.id)} className="flex items-center gap-1 hover:text-gray-900 group">
+                        <span>{getMaxDiscount(r.id)}%</span>
+                        <Pencil className="w-3 h-3 opacity-0 group-hover:opacity-60" />
+                      </button>
+                    )}
+                  </td>
                   <td className="px-4 py-3">
                     <span className={`font-semibold ${(r.margin_pct || 0) >= 33 ? "text-emerald-600" : (r.margin_pct || 0) >= 28 ? "text-amber-600" : "text-red-500"}`}>
                       {r.margin_pct?.toFixed(1)}%
@@ -252,11 +279,11 @@ export default function PriceList() {
               )}
 
               {[
-                ["Target Margin", selected.target_margin_cad],
-                ["Freight Cost", selected.freight_cost],
-                ["Commission Cost", selected.commission_cost],
-                ["Discount Cost", selected.discount_cost],
-                ["Other Costs", selected.other_surcharges],
+                ["Target Margin", num(selected.target_margin_cad)],
+                ["Freight Cost", num(selected.freight_cost)],
+                ["Commission Cost", num(selected.commission_cost)],
+                ["Discount Cost", num(selected.discount_cost)],
+                ["Other Costs", num(selected.other_surcharges)],
               ].map(([label, val]) => (
                 <div key={label} className="flex justify-between text-sm">
                   <span className="text-gray-500">{label}</span>
@@ -273,10 +300,10 @@ export default function PriceList() {
             </div>
 
             {/* Avg Discount YTD */}
-            {selected.avg_discount_ytd != null && (
+            {num(selected.avg_discount_ytd) != null && (
               <div className="flex justify-between text-sm px-1 pt-1">
                 <span className="text-gray-400">Avg Discount YTD</span>
-                <span className="font-medium text-gray-600">{selected.avg_discount_ytd?.toFixed(1)}%</span>
+                <span className="font-medium text-gray-600">{selected.avg_discount_ytd.toFixed(1)}%</span>
               </div>
             )}
 
@@ -321,8 +348,14 @@ export default function PriceList() {
                 <span className="text-gray-600">CAD {selected.list_price?.toLocaleString("en-CA") ?? "—"}</span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-gray-500">Discount</span>
+                <span className="text-gray-500">Discount applied</span>
                 <span className="text-gray-600">{selected.discount_pct ?? "—"}%</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-500">Max Discount</span>
+                <span className={`font-medium ${(selected.discount_pct ?? 0) > getMaxDiscount(selected.id) ? "text-red-600" : "text-gray-600"}`}>
+                  {getMaxDiscount(selected.id)}%
+                </span>
               </div>
               <div className="flex justify-between text-sm font-bold mt-1">
                 <span style={{ color: NAVY }}>Net Price</span>
@@ -353,14 +386,14 @@ export default function PriceList() {
             <div className="rounded-lg border border-gray-100 p-3 space-y-1.5">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500">Floor Price</span>
-                <span className={selected.floor_price != null ? "font-semibold text-red-600" : "text-gray-300 text-xs"}>
-                  {selected.floor_price != null ? `CAD ${selected.floor_price.toLocaleString("en-CA")}` : "Not set"}
+                <span className={num(selected.floor_price) != null ? "font-semibold text-red-600" : "text-gray-300 text-xs"}>
+                  {num(selected.floor_price) != null ? `CAD ${selected.floor_price.toLocaleString("en-CA")}` : "Not set"}
                 </span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500">RSP</span>
-                <span className={selected.rsp != null ? "font-semibold text-purple-600" : "text-gray-300 text-xs"}>
-                  {selected.rsp != null ? `CAD ${selected.rsp.toLocaleString("en-CA")}` : "Not set"}
+                <span className={num(selected.rsp) != null ? "font-semibold text-purple-600" : "text-gray-300 text-xs"}>
+                  {num(selected.rsp) != null ? `CAD ${selected.rsp.toLocaleString("en-CA")}` : "Not set"}
                 </span>
               </div>
             </div>

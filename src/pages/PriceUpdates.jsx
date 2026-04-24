@@ -224,7 +224,7 @@ export default function PriceUpdates() {
         const f = finalPrice(r);
         return base44.entities.Proposal.create({
           type: "Price Change",
-          status: "Under Review",
+          status: "Draft",
           submitted_by: "Current User",
           submitted_by_role: "Pricing Manager",
           customer_id:       r.customer_id,

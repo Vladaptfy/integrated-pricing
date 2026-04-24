@@ -18,8 +18,8 @@ const ACTION_COLORS = {
   "Login": "bg-gray-100 text-gray-500",
 };
 
-const ACTION_TYPES = ["All Actions", "Price Created", "Price Updated", "Price Approved", "Price Rejected", "Price Published", "Rule Changed", "Proposal Submitted", "Exception Granted"];
-const ENTITY_TYPES = ["All Entities", "PriceRecord", "Proposal", "BusinessRule", "Customer", "Product"];
+const ACTION_TYPES = ["All Actions", "Price Created", "Price Updated", "Price Approved", "Price Published", "Rule Changed", "Proposal Submitted"];
+const ENTITY_TYPES = ["All Entities", "PriceRecord", "Proposal", "BusinessRule"];
 
 export default function AuditTrail() {
   const [logs, setLogs] = useState([]);

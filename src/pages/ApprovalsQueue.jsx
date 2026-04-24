@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
+import { applyProposalToPriceList } from "@/lib/proposalActions";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { CheckSquare, Clock, AlertTriangle, CheckCircle, X, ChevronDown, ChevronRight, TrendingDown, TrendingUp, Layers } from "lucide-react";
@@ -20,12 +21,9 @@ function SlaIndicator({ days }) {
   );
 }
 
-const STAGES = ["All", "Under Review", "Finance Review", "Manager Review"];
-
 export default function ApprovalsQueue() {
   const [proposals, setProposals] = useState([]);
   const [loading, setLoading]     = useState(true);
-  const [filter, setFilter]       = useState("All");
   const [expanded, setExpanded]   = useState(null);
   const [saving, setSaving]       = useState(null);
 
@@ -33,8 +31,8 @@ export default function ApprovalsQueue() {
     .then(setProposals).finally(() => setLoading(false));
   useEffect(() => { load(); }, []);
 
-  const reviewable = proposals.filter(p => ["Under Review", "Finance Review"].includes(p.status));
-  const filtered   = filter === "All" ? reviewable : reviewable.filter(p => p.status === filter);
+  const reviewable = proposals.filter(p => p.status === "Draft");
+  const filtered   = reviewable;
 
   const riskLevel = (p) => {
     if (p.is_exception) return "High";
@@ -82,12 +80,15 @@ export default function ApprovalsQueue() {
   };
 
   const updateProposalStatus = async (id, action) => {
-    const status = action === "approve" ? "Approved" : action === "reject" ? "Rejected" : "Under Review";
-    await base44.entities.Proposal.update(id, {
+    const status = action === "approve" ? "Approved" : action === "reject" ? "Rejected" : "Draft";
+    const updated = await base44.entities.Proposal.update(id, {
       status,
       approved_by: "Pricing Manager",
       approved_date: new Date().toISOString().split("T")[0],
     });
+    if (action === "approve") {
+      await applyProposalToPriceList(updated);
+    }
   };
 
   const handleAction = async (id, action) => {
@@ -148,18 +149,6 @@ export default function ApprovalsQueue() {
             <p className="text-2xl font-bold" style={{ color }}>{value}</p>
             <p className="text-xs text-gray-400 mt-0.5">{sub}</p>
           </div>
-        ))}
-      </div>
-
-      {/* Status tabs */}
-      <div className="flex gap-1.5 flex-wrap">
-        {STAGES.map(s => (
-          <button key={s} onClick={() => setFilter(s)}
-            className="px-3 py-1.5 rounded-full text-xs font-medium transition-colors"
-            style={filter === s ? { background: NAVY, color: "#fff" } : { background: "#f3f4f6", color: "#6b7280" }}>
-            {s}
-            {s !== "All" && <span className="ml-1 opacity-60">({reviewable.filter(p => p.status === s).length})</span>}
-          </button>
         ))}
       </div>
 

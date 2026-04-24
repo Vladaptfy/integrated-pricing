@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
+import { applyProposalToPriceList } from "@/lib/proposalActions";
 import StatusBadge from "@/components/ui/StatusBadge";
 import ProposalEngineDrawer from "@/components/proposals/ProposalEngineDrawer";
 import {
@@ -10,8 +11,8 @@ import {
 const NAVY = "#104a85";
 const MAGENTA = "#c70d6d";
 
-const STATUSES = ["All", "Draft", "Under Review", "Approved", "Rejected", "Published", "Effective"];
-const TYPES = ["All Types", "Price Change", "New Price", "Exception Request", "Tender"];
+const STATUSES = ["All", "Draft", "Approved", "Rejected", "Published"];
+const TYPES = ["All Types", "Price Change", "New Price", "Exception Request"];
 
 export default function Proposals() {
   const [proposals, setProposals] = useState([]);
@@ -44,42 +45,23 @@ export default function Proposals() {
     const updates = {
       Approve: { status: "Approved", approved_by: "Current User", approved_date: new Date().toISOString().split("T")[0], reviewer_comments: reviewComment },
       Reject: { status: "Rejected", reviewer_comments: reviewComment },
-      Publish: { status: "Published" },
-      MakeEffective: { status: "Effective" },
     };
-    await base44.entities.Proposal.update(proposal.id, updates[action]);
+    const updated = await base44.entities.Proposal.update(proposal.id, updates[action]);
 
-    // When a proposal becomes Effective, write the local_price_adjustment back to the matching PriceRecord(s)
-    if (action === "MakeEffective" && proposal.proposed_price != null) {
-      const matchingRecords = await base44.entities.PriceRecord.filter({
-        customer_id: proposal.customer_id,
-        product_id: proposal.product_id,
-        status: "Active",
-      });
-      // Fallback: match by name if IDs are absent
-      const records = matchingRecords.length > 0
-        ? matchingRecords
-        : await base44.entities.PriceRecord.filter({ customer_name: proposal.customer_name, product_name: proposal.product_name, status: "Active" });
-
-      for (const record of records) {
-        const adjustment = proposal.proposed_price - record.net_price;
-        await base44.entities.PriceRecord.update(record.id, {
-          net_price: proposal.proposed_price,
-          local_price_adjustment: adjustment,
-        });
-      }
+    if (action === "Approve") {
+      await applyProposalToPriceList(updated);
     }
 
     await base44.entities.AuditLog.create({
-      action_type: action === "Approve" ? "Price Approved" : action === "Reject" ? "Price Rejected" : action === "MakeEffective" ? "Price Published" : "Price Published",
+      action_type: action === "Approve" ? "Price Approved" : "Price Updated",
       entity_type: "Proposal",
       entity_id: proposal.id,
       entity_name: `${proposal.customer_name} – ${proposal.product_name}`,
       performed_by: "Current User",
       performed_by_role: "Pricing Manager",
-      change_summary: action === "MakeEffective"
-        ? `Proposal ${proposal.proposal_number} made effective – local adjustment applied to Price List`
-        : `Proposal ${proposal.proposal_number} ${action.toLowerCase()}d`,
+      change_summary: action === "Approve"
+        ? `Proposal ${proposal.proposal_number} approved – price applied to Price List`
+        : `Proposal ${proposal.proposal_number} rejected`,
       justification: reviewComment,
     });
     setReviewComment("");
@@ -88,7 +70,7 @@ export default function Proposals() {
     load();
   };
 
-  const pendingCount = proposals.filter(p => p.status === "Under Review").length;
+  const pendingCount = proposals.filter(p => p.status === "Draft").length;
 
   return (
     <div className="flex h-full">
@@ -258,7 +240,7 @@ export default function Proposals() {
           )}
 
           {/* Actions */}
-          {selected.status === "Under Review" && (
+          {selected.status === "Draft" && (
             <div className="space-y-3 border-t border-gray-100 pt-4">
               <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Review Action</p>
               <textarea value={reviewComment} onChange={e => setReviewComment(e.target.value)} rows={3}
@@ -280,19 +262,9 @@ export default function Proposals() {
           )}
 
           {selected.status === "Approved" && (
-            <button onClick={() => handleAction(selected, "Publish")} disabled={actionLoading}
-              className="w-full text-sm font-semibold text-white py-2 rounded-lg"
-              style={{ background: NAVY }}>
-              Publish Price
-            </button>
-          )}
-
-          {selected.status === "Published" && (
-            <button onClick={() => handleAction(selected, "MakeEffective")} disabled={actionLoading}
-              className="w-full text-sm font-semibold text-white py-2 rounded-lg"
-              style={{ background: "#7c3aed" }}>
-              Mark Effective
-            </button>
+            <div className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-lg px-3 py-2">
+              Approved price applied to the Price List.
+            </div>
           )}
 
           {selected.reviewer_comments && (

@@ -11,9 +11,9 @@ const MAGENTA = "#c70d6d";
 const LIME = "#becd34";
 
 const FAMILIES = ["Beef Cattle", "Dairy Cattle", "Swine", "Poultry", "Aquaculture", "Minerals & Supplements"];
-const SEGMENTS = ["All", "Strategic", "Key Account", "Standard", "Small/Medium"];
+const SEGMENTS = ["All", "A", "B", "C", "D"];
 const REGIONS = ["All", "Ontario", "Quebec", "British Columbia", "Alberta", "Manitoba", "Saskatchewan", "Atlantic"];
-const STATUSES = ["All", "Planned", "Active", "Completed", "Cancelled"];
+const STATUSES = ["All", "Planned", "Active", "Completed"];
 
 const emptyPromo = {
   name: "", description: "", promo_code: "", status: "Planned",

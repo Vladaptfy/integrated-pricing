@@ -14,7 +14,7 @@ const LIME = "#becd34";
 const AMBER = "#d97706";
 
 const FAMILIES = ["All", "Beef Cattle", "Dairy Cattle", "Swine", "Poultry", "Aquaculture", "Minerals & Supplements"];
-const SEGMENTS = ["All", "Strategic", "Key Account", "Standard", "Small/Medium"];
+const SEGMENTS = ["All", "A", "B", "C", "D"];
 const REGIONS  = ["All", "Ontario", "Quebec", "British Columbia", "Alberta", "Manitoba", "Saskatchewan", "Atlantic"];
 
 // ── stats helpers ──────────────────────────────────────────────
