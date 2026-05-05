@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import {
   LayoutDashboard, List, FileText, Shield, Clock,
-  ChevronRight, LogOut, Menu, CheckSquare, Award, Search, Inbox
+  ChevronRight, LogOut, Menu, CheckSquare, Award, Search, Inbox, FlaskConical, Package
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 
@@ -27,6 +27,8 @@ const NAV_SECTIONS = [
     label: "Analytics",
     items: [
       { label: "Price History", icon: Award, page: "ValueTracking" },
+      { label: "Simulation",    icon: FlaskConical, page: "PricingSimulation" },
+      { label: "Portfolio",     icon: Package, page: "ProductPortfolioPricing" },
     ],
   },
   {

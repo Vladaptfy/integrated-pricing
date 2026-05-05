@@ -66,8 +66,8 @@ const fmtDelta = (n) => n >= 0
 export default function PricingSimulation() {
   const [sales, setSales] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [groupScope, setGroupScope] = useState("All");
-  const [speciesScope, setSpeciesScope] = useState("All");
+  const [familyScope, setFamilyScope] = useState("All");
+  const [regionScope, setRegionScope] = useState("All");
   const [segmentScope, setSegmentScope] = useState("All Segments");
   const [priceChg, setPriceChg] = useState(0);
   const [costChg, setCostChg] = useState(0);
@@ -79,17 +79,17 @@ export default function PricingSimulation() {
       .finally(() => setLoading(false));
   }, []);
 
-  const reset = () => { setPriceChg(0); setCostChg(0); setVolChg(0); setGroupScope("All"); setSpeciesScope("All"); setSegmentScope("All Segments"); };
+  const reset = () => { setPriceChg(0); setCostChg(0); setVolChg(0); setFamilyScope("All"); setRegionScope("All"); setSegmentScope("All Segments"); };
 
-  const groupOptions = useMemo(() => ["All", ...new Set(sales.map(s => s.product_group_l1).filter(Boolean))], [sales]);
-  const speciesOptions = useMemo(() => ["All", ...new Set(sales.map(s => s.species_l1).filter(Boolean))], [sales]);
+  const familyOptions = useMemo(() => ["All", ...new Set(sales.map(s => s.product_family).filter(Boolean))], [sales]);
+  const regionOptions = useMemo(() => ["All", ...new Set(sales.map(s => s.region).filter(Boolean))], [sales]);
 
   const scoped = useMemo(() => sales.filter(s => {
-    const mG = groupScope === "All" || s.product_group_l1 === groupScope;
-    const mSp = speciesScope === "All" || s.species_l1 === speciesScope;
+    const mF = familyScope === "All" || s.product_family === familyScope;
+    const mR = regionScope === "All" || s.region === regionScope;
     const mS = segmentScope === "All Segments" || s.customer_segment === segmentScope;
-    return mG && mSp && mS;
-  }), [sales, groupScope, speciesScope, segmentScope]);
+    return mF && mR && mS;
+  }), [sales, familyScope, regionScope, segmentScope]);
 
   const baseline = useMemo(() => {
     const revenue = scoped.reduce((s, r) => s + (r.realized_net_price || 0) * (r.volume_tonnes || 0), 0);
@@ -119,9 +119,9 @@ export default function PricingSimulation() {
   }, [scoped, priceChg, costChg, volChg, baseline]);
 
   const groupData = useMemo(() => {
-    const groups = [...new Set(scoped.map(s => s.product_group_l1).filter(Boolean))];
+    const groups = [...new Set(scoped.map(s => s.product_family).filter(Boolean))];
     return groups.map(grp => {
-      const rows = scoped.filter(s => s.product_group_l1 === grp);
+      const rows = scoped.filter(s => s.product_family === grp);
       const baseRev = rows.reduce((s, r) => s + (r.realized_net_price || 0) * (r.volume_tonnes || 0), 0);
       const baseMarg = rows.reduce((s, r) => s + (r.realized_margin_cad || 0), 0);
       const newRev = rows.reduce((s, r) => {
@@ -171,17 +171,17 @@ export default function PricingSimulation() {
           <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 space-y-4">
             <h3 className="font-bold text-xs uppercase tracking-wide text-gray-400">Portfolio Scope</h3>
             <div>
-             <label className="block text-xs font-semibold text-gray-500 mb-1.5">Product Group L1</label>
-             <select value={groupScope} onChange={e => setGroupScope(e.target.value)}
+             <label className="block text-xs font-semibold text-gray-500 mb-1.5">Product Family</label>
+             <select value={familyScope} onChange={e => setFamilyScope(e.target.value)}
                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none text-gray-700">
-               {groupOptions.map(g => <option key={g}>{g}</option>)}
+               {familyOptions.map(g => <option key={g}>{g}</option>)}
              </select>
             </div>
             <div>
-             <label className="block text-xs font-semibold text-gray-500 mb-1.5">Species L1</label>
-             <select value={speciesScope} onChange={e => setSpeciesScope(e.target.value)}
+             <label className="block text-xs font-semibold text-gray-500 mb-1.5">Region</label>
+             <select value={regionScope} onChange={e => setRegionScope(e.target.value)}
                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none text-gray-700">
-               {speciesOptions.map(s => <option key={s}>{s}</option>)}
+               {regionOptions.map(s => <option key={s}>{s}</option>)}
              </select>
             </div>
             <div>
@@ -245,7 +245,7 @@ export default function PricingSimulation() {
           {/* Chart */}
           <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
             <div className="flex items-center justify-between mb-1">
-              <h3 className="font-semibold text-sm" style={{ color: NAVY }}>Revenue by Product Group L1</h3>
+              <h3 className="font-semibold text-sm" style={{ color: NAVY }}>Revenue by Product Family</h3>
               <span className="text-xs text-gray-400">CAD thousands</span>
             </div>
             <p className="text-xs text-gray-400 mb-4">Baseline vs Scenario</p>
@@ -269,13 +269,13 @@ export default function PricingSimulation() {
           {/* Breakdown table */}
           <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
             <div className="px-5 py-3.5 border-b border-gray-50">
-              <h3 className="font-semibold text-sm" style={{ color: NAVY }}>Margin Impact by Product Group L1</h3>
+              <h3 className="font-semibold text-sm" style={{ color: NAVY }}>Margin Impact by Product Family</h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-gray-50">
-                    {["Group L1", "Baseline Rev.", "Scenario Rev.", "Rev. Δ", "Baseline Margin%", "Scenario Margin%", "Margin Δ"].map(h => (
+                    {["Family", "Baseline Rev.", "Scenario Rev.", "Rev. Δ", "Baseline Margin%", "Scenario Margin%", "Margin Δ"].map(h => (
                       <th key={h} className="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
